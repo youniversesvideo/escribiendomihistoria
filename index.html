@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Escribiendo mi historia</title>
+  <meta name="description" content="Escribe tus libros, memorias y novelas como en una máquina de escribir de verdad: sonido de teclas, campanilla, carro y hojas de papel.">
+  <meta name="theme-color" content="#161412">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' fill='none' stroke='%232b2a28' stroke-width='1.6'%3E%3Crect x='9.5' y='1.5' width='13' height='8' fill='%23fffdf8'/%3E%3Crect x='3.5' y='9.5' width='25' height='12' rx='2' fill='%232b2a28'/%3E%3Cpath d='M1 9.5h30'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body data-view="machine" data-skin="clasica">
+
+  <header class="topbar">
+    <div class="brand" aria-hidden="true"><em>Escribiendo</em> mi historia</div>
+    <input id="doc-title" class="doc-title" type="text" maxlength="120" aria-label="Título del manuscrito" placeholder="Título del manuscrito">
+    <nav class="views" aria-label="Vistas">
+      <button type="button" data-goto="machine" aria-pressed="true" title="Escribir a máquina">Máquina</button>
+      <button type="button" data-goto="read" aria-pressed="false" title="Leer todas las hojas">Leer</button>
+      <button type="button" data-goto="edit" aria-pressed="false" title="Corregir el texto">Corregir</button>
+    </nav>
+    <div class="actions">
+      <button type="button" id="btn-lib" title="Tus manuscritos" aria-label="Biblioteca"><span class="b-ico" aria-hidden="true">☰</span><span class="b-txt">Biblioteca</span></button>
+      <button type="button" id="btn-templates" title="Plantillas: diario, carta, guion, receta…" aria-label="Plantillas"><span class="b-ico" aria-hidden="true">✎</span><span class="b-txt">Plantillas</span></button>
+      <button type="button" id="btn-skins" title="Cambiar el aspecto de la máquina" aria-label="Skins"><span class="b-ico" aria-hidden="true">Aa</span><span class="b-txt">Skins</span></button>
+      <button type="button" id="btn-sound" class="sound-toggle" aria-pressed="true" title="Activar o desactivar el sonido de la máquina">
+        <svg viewBox="0 0 32 24" aria-hidden="true"><rect x="9.5" y="1.5" width="13" height="8"/><path d="M12 4.5h8M12 7h6"/><rect x="3.5" y="9.5" width="25" height="12" rx="2"/><path d="M1 9.5h30"/><circle cx="9" cy="15.5" r="1"/><circle cx="13.3" cy="15.5" r="1"/><circle cx="17.6" cy="15.5" r="1"/><circle cx="22" cy="15.5" r="1"/><path class="mute" d="M3 22L29 2"/></svg>
+        <span class="sound-label">Sonido</span>
+      </button>
+      <button type="button" id="btn-settings" class="icon" title="Ajustes" aria-label="Ajustes">⚙</button>
+      <button type="button" id="btn-help" class="icon" title="Cómo se usa" aria-label="Ayuda">?</button>
+      <div class="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoom-out" title="Reducir" aria-label="Reducir zoom">−</button>
+        <button type="button" id="zoom-level" title="Volver al 100 %" aria-label="Restablecer zoom">100%</button>
+        <button type="button" id="zoom-in" title="Ampliar" aria-label="Ampliar zoom">+</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- MÁQUINA -->
+    <section class="view view-machine" aria-label="Máquina de escribir">
+      <div id="stage" class="stage">
+        <div class="scene">
+        <!-- El carro: se desplaza con la hoja, como en una máquina real -->
+        <div id="carriage" class="carriage">
+          <div class="paper-rest" aria-hidden="true"></div>
+          <div class="paper-window">
+            <div id="paper" class="paper">
+              <div id="paper-face" class="paper-face">
+                <div id="lines" class="lines" aria-live="off"></div>
+                <div class="marker" aria-hidden="true"></div>
+                <div class="page-foot">— <span id="page-no">1</span> —</div>
+                <span id="probe" class="probe" aria-hidden="true">0000000000</span>
+              </div>
+            </div>
+          </div>
+          <div class="platen" aria-hidden="true"><span class="knob left"></span><span class="knob right"></span></div>
+          <div class="bail" aria-hidden="true"><span></span><span></span></div>
+          <div id="scale" class="scale" aria-hidden="true"></div>
+          <button type="button" id="lever" class="lever" title="Retorno de carro" aria-label="Retorno de carro"></button>
+        </div>
+
+        <!-- Guía de la cinta y puntero: fijos en el punto de escritura -->
+        <div id="guide" class="guide" aria-hidden="true"><span class="ribbon"></span></div>
+        <div class="pointer" aria-hidden="true"></div>
+
+        <!-- Cuerpo de la máquina -->
+        <div class="typewriter">
+          <div class="tw-body">
+            <div class="spool left" aria-hidden="true"></div>
+            <div class="spool right" aria-hidden="true"></div>
+            <div class="basket" aria-hidden="true"></div>
+            <div class="decal">Escribiendo mi historia</div>
+            <div id="keyboard" class="keyboard" aria-label="Teclado de la máquina"></div>
+            <span id="status" class="status"></span>
+          </div>
+        </div>
+        </div><!-- /scene -->
+
+        <textarea id="typist" class="typist" aria-label="Texto del manuscrito" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></textarea>
+        <div id="tap-hint" class="tap-hint">Haz clic en la hoja para escribir</div>
+        <button type="button" id="btn-next-ph" class="next-ph" hidden title="Ir al siguiente hueco [ ] (Ctrl + .)">Siguiente hueco <span>[&nbsp;&nbsp;]</span> ▸</button>
+      </div>
+    </section>
+
+    <!-- LEER -->
+    <section class="view view-read" aria-label="Lectura">
+      <div class="read-tools">
+        <button type="button" id="btn-print">Imprimir / guardar PDF</button>
+        <button type="button" id="btn-txt-read">Descargar .txt</button>
+      </div>
+      <div id="read-pages" class="read-pages"></div>
+    </section>
+
+    <!-- CORREGIR -->
+    <section class="view view-edit" aria-label="Corrección">
+      <p class="hint">El texto seguido, sin hojas, por si prefieres revisarlo así. Los saltos de página aparecen como <code>[[salto de página]]</code>.</p>
+      <textarea id="editor" class="editor" spellcheck="true" aria-label="Texto completo del manuscrito"></textarea>
+    </section>
+  </main>
+
+  <!-- BIBLIOTECA -->
+  <dialog id="dlg-lib" class="drawer">
+    <form method="dialog" class="dlg-head">
+      <h2>Biblioteca</h2>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <div class="lib-actions">
+      <button type="button" id="btn-new">+ Nuevo manuscrito</button>
+    </div>
+    <ul id="lib-list" class="lib-list"></ul>
+    <div class="lib-io">
+      <h3>Copias y archivos</h3>
+      <button type="button" id="btn-txt">Descargar el actual (.txt)</button>
+      <button type="button" id="btn-backup">Copia de seguridad de todo (.json)</button>
+      <label class="file-btn">Importar .txt o copia .json
+        <input type="file" id="file-import" accept=".txt,.md,.json,text/plain,application/json" hidden>
+      </label>
+      <p class="small">Todo se guarda solo en este navegador. Haz copias de seguridad de vez en cuando y úsalas para pasar tus manuscritos a otro equipo.</p>
+    </div>
+  </dialog>
+
+  <!-- PLANTILLAS -->
+  <dialog id="dlg-templates" class="modal wide">
+    <form method="dialog" class="dlg-head">
+      <h2>Plantillas</h2>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <p class="dlg-intro">Elige una plantilla para empezar. Si el manuscrito actual está en blanco, se usa ese; si no, se crea uno nuevo en tu biblioteca.</p>
+    <div id="tpl-grid" class="tpl-grid"></div>
+  </dialog>
+
+  <!-- SKINS -->
+  <dialog id="dlg-skins" class="modal wide">
+    <form method="dialog" class="dlg-head">
+      <h2>Skins</h2>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <p class="dlg-intro">Cambia el aspecto de la máquina y del papel. Tus textos no cambian.</p>
+    <div id="skin-grid" class="skin-grid"></div>
+  </dialog>
+
+  <!-- AJUSTES -->
+  <dialog id="dlg-settings" class="modal">
+    <form method="dialog" class="dlg-head">
+      <h2>Ajustes</h2>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <div class="settings">
+      <label class="row"><input type="checkbox" id="set-sound"> Sonido de la máquina (también con el botón de arriba)</label>
+      <label class="row col">Volumen <input type="range" id="set-volume" min="0" max="1" step="0.05"></label>
+      <label class="row"><input type="checkbox" id="set-carriage"> Carro móvil (la hoja se desplaza al escribir)</label>
+      <label class="row"><input type="checkbox" id="set-purist"> Modo purista (como una máquina de verdad: no se puede borrar ni pegar encima)</label>
+      <label class="row col">Color de la cinta
+        <select id="set-ink">
+          <option value="negro">Negro</option>
+          <option value="azul">Azul</option>
+          <option value="rojo">Rojo</option>
+          <option value="sepia">Sepia</option>
+        </select>
+      </label>
+    </div>
+  </dialog>
+
+  <!-- AYUDA -->
+  <dialog id="dlg-help" class="modal">
+    <form method="dialog" class="dlg-head">
+      <h2>Cómo se usa</h2>
+      <button class="close" aria-label="Cerrar">✕</button>
+    </form>
+    <div class="help">
+      <p>Escribe directamente sobre la hoja. Cada hoja tiene <strong>60 columnas</strong> y <strong>30 líneas</strong>; cuando se llena, la máquina mete una hoja nueva. El carro se desplaza siempre hasta donde está el cursor.</p>
+      <h3>Escribir</h3>
+      <ul>
+        <li><kbd>Intro</kbd> retorno de carro (en listas continúa la viñeta, el número o la casilla)</li>
+        <li><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Intro</kbd> saca la hoja (salto de página, para empezar un capítulo)</li>
+        <li><kbd>Tab</kbd> tabulador (de 5 en 5 columnas)</li>
+      </ul>
+      <h3>Moverse y editar</h3>
+      <ul>
+        <li>Clic en la hoja para poner el cursor; arrastra para seleccionar; doble clic selecciona una palabra</li>
+        <li><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> moverse · <kbd>Inicio</kbd>/<kbd>Fin</kbd> principio o final de línea · <kbd>Re Pág</kbd>/<kbd>Av Pág</kbd> una hoja</li>
+        <li><kbd>Mayús</kbd> + flechas para seleccionar · <kbd>Ctrl</kbd> + <kbd>A</kbd> todo</li>
+        <li><kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> copiar, cortar y pegar</li>
+        <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd> + <kbd>Y</kbd> rehacer</li>
+        <li><kbd>Ctrl</kbd> + <kbd>.</kbd> siguiente hueco <code>[ ]</code> de una plantilla</li>
+        <li><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>S</kbd> guarda ahora (también se guarda solo)</li>
+      </ul>
+      <p>En Mac usa <kbd>⌘</kbd> en lugar de <kbd>Ctrl</kbd>. <strong>Zoom</strong>: botones − y + de la barra, o <kbd>Alt</kbd> + rueda del ratón sobre la máquina.</p>
+      <p><strong>Leer</strong> muestra todas las hojas y te deja imprimirlas o guardarlas como PDF. <strong>Corregir</strong> muestra el texto seguido, sin hojas.</p>
+      <p class="small">Tus textos se guardan solo en este navegador y no se envían a ningún sitio. Desde la Biblioteca puedes descargar copias.</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=8"></script>
+</body>
+</html>
